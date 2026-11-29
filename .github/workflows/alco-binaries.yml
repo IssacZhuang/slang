@@ -1,7 +1,6 @@
-name: ngs-binaries
+name: alco-binaries
 
-# Builds only the Slang runtime files NoGraphicsSharp ships under
-# src/NoGraphicsSharp.Slang/runtimes/<rid>/native, for every RID it supports:
+# Builds only the Slang runtime files shipped by Alco for each supported RID:
 #   win-x64, win-arm64: slang.dll + slang-compiler.dll
 #   linux-x64, linux-arm64: libslang.so
 #   osx-x64, osx-arm64: libslang.dylib
@@ -36,7 +35,7 @@ jobs:
         run: |
           build/Release/bin/slang-test -api none -skip-api-detection \
             -use-shared-library -disable-retries \
-            tests/metal/ngs- \
+            tests/metal/alco- \
             tests/metal/sv-instance-id.slang.0 \
             tests/metal/sv-instance-id.slang.1 \
             tests/metal/sv-instance-id.slang.2 \
@@ -55,12 +54,12 @@ jobs:
             tests/metal/matrix-storage-packed-layout.slang.2 \
             tests/metal/vector-argument-buffer-layout.slang.0 \
             tests/metal/cbuffer-pointer-levels.slang.0 \
-            tests/metal/pointer-in-buffer-compute-roundtrip.slang.0 | tee build/ngs-tests.log
+            tests/metal/pointer-in-buffer-compute-roundtrip.slang.0 | tee build/alco-tests.log
           python3 - <<'PY'
           import pathlib
           import re
 
-          output = pathlib.Path("build/ngs-tests.log").read_text()
+          output = pathlib.Path("build/alco-tests.log").read_text()
           summary = re.search(r"^([0-9]+)% of tests passed \(([0-9]+)/([0-9]+)\)(?:, ([0-9]+) tests ignored)?$", output, re.MULTILINE)
           if (summary is None or int(summary[1]) != 100 or int(summary[2]) != 64
                   or summary[2] != summary[3] or int(summary[4] or 0) != 0):
@@ -225,6 +224,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: slang-ngs-${{ matrix.rid }}
+          name: slang-alco-${{ matrix.rid }}
           path: dist
           retention-days: 3
